@@ -1,0 +1,182 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+  --bg-primary: #070D18;
+  --bg-secondary: #0D1627;
+  --bg-card: #121F35;
+  --bg-card-hover: #182A47;
+  --border-color: #1E3456;
+  --border-glow: #00F2FE;
+
+  --text-main: #F1F5F9;
+  --text-muted: #8E9EBF;
+  --text-dark: #475569;
+
+  --color-normal: #00E676;
+  --color-normal-glow: rgba(0, 230, 118, 0.3);
+  --color-warning: #FFB300;
+  --color-warning-glow: rgba(255, 179, 0, 0.3);
+  --color-alarm: #FF3366;
+  --color-alarm-glow: rgba(255, 51, 102, 0.3);
+  --color-cyan: #00F2FE;
+  --color-blue: #2563EB;
+
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* SCADA Glassmorphism Card */
+.scada-card {
+  background: linear-gradient(135deg, rgba(18, 31, 53, 0.95) 0%, rgba(13, 22, 39, 0.95) 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  padding: 16px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.scada-card:hover {
+  border-color: rgba(0, 242, 254, 0.3);
+}
+
+.scada-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Value Display Fonts */
+.mono-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+/* Status Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badge-normal {
+  background: rgba(0, 230, 118, 0.15);
+  color: var(--color-normal);
+  border: 1px solid var(--color-normal);
+  box-shadow: 0 0 10px var(--color-normal-glow);
+}
+
+.badge-warning {
+  background: rgba(255, 179, 0, 0.15);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
+  box-shadow: 0 0 10px var(--color-warning-glow);
+}
+
+.badge-alarm {
+  background: rgba(255, 51, 102, 0.15);
+  color: var(--color-alarm);
+  border: 1px solid var(--color-alarm);
+  box-shadow: 0 0 10px var(--color-alarm-glow);
+  animation: pulse-alarm 1.5s infinite;
+}
+
+@keyframes pulse-alarm {
+  0% { box-shadow: 0 0 5px var(--color-alarm-glow); }
+  50% { box-shadow: 0 0 20px rgba(255, 51, 102, 0.8); }
+  100% { box-shadow: 0 0 5px var(--color-alarm-glow); }
+}
+
+/* Progress bar scale */
+.scale-bar-track {
+  height: 8px;
+  background: #091322;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #1A2E4B;
+}
+
+.scale-bar-fill {
+  height: 100%;
+  transition: width 0.4s ease, background-color 0.4s ease;
+  border-radius: 3px;
+}
+
+/* Buttons */
+.btn-scada {
+  background: linear-gradient(180deg, #1E3456 0%, #12213A 100%);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-scada:hover {
+  background: linear-gradient(180deg, #2A4877 0%, #1A2F52 100%);
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+}
+
+.btn-cyan {
+  background: linear-gradient(180deg, #00C6FF 0%, #0072FF 100%);
+  color: #FFF;
+  border: none;
+}
+.btn-cyan:hover {
+  box-shadow: 0 0 12px rgba(0, 198, 255, 0.5);
+}
+
+.btn-alarm {
+  background: linear-gradient(180deg, #FF3366 0%, #C2185B 100%);
+  color: #FFF;
+  border: none;
+}
