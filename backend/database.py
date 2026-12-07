@@ -68,6 +68,14 @@ def init_database():
         con.commit()
 
 def save_telemetry(data: dict):
+    maker = data.get("maker", {})
+    sizer = data.get("sizer", {})
+    lel = data.get("lel", {})
+
+    def _val(unit_dict, zone_key, val_key, default=0.0):
+        val = unit_dict.get(zone_key, {}).get(val_key)
+        return float(val) if val is not None else default
+
     with get_connection() as con:
         con.execute("""
             INSERT INTO telemetry_logs (
@@ -77,15 +85,15 @@ def save_telemetry(data: dict):
                 lel_sensor1, lel_sensor2, line_speed, ambient_temp, status_summary
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            data["timestamp"],
-            data["maker"]["zone1"]["sp"], data["maker"]["zone1"]["pv"],
-            data["maker"]["zone2"]["sp"], data["maker"]["zone2"]["pv"],
-            data["maker"]["zone3"]["sp"], data["maker"]["zone3"]["pv"],
-            data["sizer"]["zone1"]["sp"], data["sizer"]["zone1"]["pv"],
-            data["sizer"]["zone2"]["sp"], data["sizer"]["zone2"]["pv"],
-            data["sizer"]["zone3"]["sp"], data["sizer"]["zone3"]["pv"],
-            data["sizer"]["zone4"]["sp"], data["sizer"]["zone4"]["pv"],
-            data["lel"]["sensor1"], data["lel"]["sensor2"],
+            data.get("timestamp", datetime.now().astimezone().isoformat()),
+            _val(maker, "zone1", "sp"), _val(maker, "zone1", "pv"),
+            _val(maker, "zone2", "sp"), _val(maker, "zone2", "pv"),
+            _val(maker, "zone3", "sp"), _val(maker, "zone3", "pv"),
+            _val(sizer, "zone1", "sp"), _val(sizer, "zone1", "pv"),
+            _val(sizer, "zone2", "sp"), _val(sizer, "zone2", "pv"),
+            _val(sizer, "zone3", "sp"), _val(sizer, "zone3", "pv"),
+            _val(sizer, "zone4", "sp"), _val(sizer, "zone4", "pv"),
+            float(lel.get("sensor1", 8.0) or 8.0), float(lel.get("sensor2", 10.0) or 10.0),
             data.get("line_speed", 25.0), data.get("ambient_temp", 32.0),
             data.get("status_summary", "NORMAL")
         ))
@@ -116,23 +124,49 @@ def acknowledge_alarm(alarm_id: int):
         """, (datetime.now().astimezone().isoformat(timespec="seconds"), alarm_id))
         con.commit()
 
-def get_alarms(limit: int = 50, active_only: bool = False):
+def get_alarms(limit: int = 50, active_only: bool = False, start_iso: str = None, end_iso: str = None):
     with get_connection() as con:
+        conditions = []
+        params = []
         if active_only:
-            rows = con.execute("""
-                SELECT * FROM alarms WHERE acknowledged = 0 ORDER BY id DESC LIMIT ?
-            """, (limit,)).fetchall()
-        else:
-            rows = con.execute("""
-                SELECT * FROM alarms ORDER BY id DESC LIMIT ?
-            """, (limit,)).fetchall()
+            conditions.append("acknowledged = 0")
+        if start_iso:
+            conditions.append("timestamp >= ?")
+            params.append(start_iso)
+        if end_iso:
+            conditions.append("timestamp <= ?")
+            params.append(end_iso)
+
+        where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+        params.append(limit)
+        rows = con.execute(
+            f"SELECT * FROM alarms {where_clause} ORDER BY id DESC LIMIT ?",
+            tuple(params)
+        ).fetchall()
         return [dict(r) for r in rows]
 
-def fetch_telemetry_logs(start_iso: str, end_iso: str):
+def fetch_telemetry_logs(start_iso: str, end_iso: str, interval_seconds: int = 5):
     with get_connection() as con:
         rows = con.execute("""
             SELECT * FROM telemetry_logs 
             WHERE timestamp >= ? AND timestamp <= ? 
             ORDER BY timestamp ASC
         """, (start_iso, end_iso)).fetchall()
-        return [dict(r) for r in rows]
+        
+        all_logs = [dict(r) for r in rows]
+        if not all_logs or interval_seconds <= 5:
+            return all_logs
+
+        filtered = []
+        last_dt = None
+
+        for log in all_logs:
+            try:
+                dt = datetime.fromisoformat(log["timestamp"])
+                if last_dt is None or (dt - last_dt).total_seconds() >= interval_seconds - 0.5:
+                    filtered.append(log)
+                    last_dt = dt
+            except Exception:
+                filtered.append(log)
+
+        return filtered

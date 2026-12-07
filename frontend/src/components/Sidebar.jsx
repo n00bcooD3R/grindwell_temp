@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Thermometer, LineChart, Bell, FileSpreadsheet, Settings, Workflow } from 'lucide-react';
+import { Home, Thermometer, LineChart, Bell, FileSpreadsheet, Settings, Workflow, Tv } from 'lucide-react';
 
 export default function Sidebar({ activeTab, setActiveTab, activeAlarmCount }) {
   const menuItems = [
@@ -10,6 +10,7 @@ export default function Sidebar({ activeTab, setActiveTab, activeAlarmCount }) {
     { id: 'alarms', label: 'Alarms', icon: Bell, badge: activeAlarmCount },
     { id: 'reports', label: 'Reports', icon: FileSpreadsheet },
     { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'tv', label: 'Tv', icon: Tv },
   ];
 
   return (

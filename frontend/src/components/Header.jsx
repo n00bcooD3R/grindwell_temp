@@ -14,7 +14,7 @@ export default function Header({ telemetry }) {
   }, []);
 
   const status = telemetry?.status_summary || 'NORMAL';
-  const mode = telemetry?.mode || 'SIMULATED';
+  const mode = telemetry?.mode || 'REAL_PLC';
   const isConnected = telemetry?.connected ?? true;
 
   const handleTestAlarm = async (type) => {
@@ -74,7 +74,12 @@ export default function Header({ telemetry }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#091426', padding: '6px 12px', borderRadius: '8px', border: '1px solid #1E3456' }}>
             <Cpu size={16} color="var(--color-cyan)" />
             <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-              MODE: <span style={{ color: '#FFF' }}>{mode}</span>
+              MODE: <span style={{
+                color: mode === 'REAL_PLC' ? '#10B981' : (mode === 'PLC_DISCONNECTED' ? 'var(--color-warning)' : '#38BDF8'),
+                fontWeight: 800
+              }}>
+                {mode === 'REAL_PLC' ? 'REAL PLC (LIVE)' : (mode === 'PLC_DISCONNECTED' ? 'REAL PLC (OFFLINE)' : 'SIMULATION')}
+              </span>
             </span>
           </div>
 
@@ -89,9 +94,9 @@ export default function Header({ telemetry }) {
           </div>
 
           {/* Overall Process Status Badge */}
-          <div className={`badge ${status === 'ALARM' ? 'badge-alarm' : status === 'WARNING' ? 'badge-warning' : 'badge-normal'}`}>
-            {status === 'ALARM' ? <AlertTriangle size={14} /> : <ShieldCheck size={14} />}
-            SYSTEM {status === 'ALARM' ? 'ALARM ACTIVE' : status === 'WARNING' ? 'WARNING' : 'RUNNING'}
+          <div className={`badge ${!isConnected ? 'badge-alarm' : (status === 'ALARM' ? 'badge-alarm' : status === 'WARNING' ? 'badge-warning' : 'badge-normal')}`}>
+            {!isConnected ? <AlertTriangle size={14} /> : (status === 'ALARM' ? <AlertTriangle size={14} /> : <ShieldCheck size={14} />)}
+            {!isConnected ? 'PLC OFFLINE / COMM LOSS' : (status === 'ALARM' ? 'SYSTEM ALARM ACTIVE' : status === 'WARNING' ? 'SYSTEM WARNING' : 'SYSTEM RUNNING')}
           </div>
 
           {/* Clock */}

@@ -124,5 +124,7 @@ class SCADASimulator:
             "lel": {
                 "sensor1": self.lel_sensors[0],
                 "sensor2": self.lel_sensors[1],
+                "spare1": 0.0,
+                "spare2": 0.0,
             }
         }

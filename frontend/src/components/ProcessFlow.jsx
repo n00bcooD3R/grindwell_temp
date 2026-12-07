@@ -3,7 +3,7 @@ import { Disc, ArrowRight } from 'lucide-react';
 
 export default function ProcessFlow({ maker, sizer }) {
   const getZoneColor = (pv) => {
-    if (!pv) return 'var(--color-normal)';
+    if (pv === null || pv === undefined) return '#64748B';
     if (pv > 130.0) return 'var(--color-alarm)';
     if (pv > 125.0) return 'var(--color-warning)';
     return 'var(--color-normal)';
@@ -97,7 +97,7 @@ export default function ProcessFlow({ maker, sizer }) {
               }}>
                 <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)' }}>{z.id}</div>
                 <div className="mono-val" style={{ fontSize: '0.85rem', color: getZoneColor(z.pv) }}>
-                  {z.pv ? `${z.pv.toFixed(0)}°C` : '125°C'}
+                  {z.pv !== null && z.pv !== undefined ? `${z.pv.toFixed(0)}°C` : '---'}
                 </div>
               </div>
             ))}
@@ -136,7 +136,7 @@ export default function ProcessFlow({ maker, sizer }) {
               }}>
                 <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)' }}>{z.id}</div>
                 <div className="mono-val" style={{ fontSize: '0.85rem', color: getZoneColor(z.pv) }}>
-                  {z.pv ? `${z.pv.toFixed(0)}°C` : '125°C'}
+                  {z.pv !== null && z.pv !== undefined ? `${z.pv.toFixed(0)}°C` : '---'}
                 </div>
               </div>
             ))}

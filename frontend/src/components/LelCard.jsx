@@ -1,12 +1,22 @@
 import React from 'react';
 import { Flame } from 'lucide-react';
 
-export default function LelCard({ title, value }) {
+export default function LelCard({ title, value, isSpare = false, isConnected = true }) {
+  const isOffline = !isConnected || value === null || value === undefined;
+
   let statusClass = 'badge-normal';
   let fillColor = 'var(--color-normal)';
   let statusText = 'NORMAL';
 
-  if (value > 20.0) {
+  if (isOffline) {
+    statusClass = 'badge-offline';
+    fillColor = '#64748B';
+    statusText = 'OFFLINE';
+  } else if (isSpare) {
+    statusClass = 'badge-normal';
+    fillColor = 'var(--text-muted)';
+    statusText = 'SPARE';
+  } else if (value > 20.0) {
     statusClass = 'badge-alarm';
     fillColor = 'var(--color-alarm)';
     statusText = 'HIGH ALARM';
@@ -16,7 +26,7 @@ export default function LelCard({ title, value }) {
     statusText = 'ELEVATED';
   }
 
-  const fillPct = Math.min(100, Math.max(0, value));
+  const fillPct = isOffline ? 0 : Math.min(100, Math.max(0, value || 0));
 
   return (
     <div className="scada-card" style={{
@@ -24,7 +34,7 @@ export default function LelCard({ title, value }) {
       minWidth: 0,
       padding: '10px 8px',
       background: 'linear-gradient(135deg, rgba(30, 20, 35, 0.95) 0%, rgba(13, 22, 39, 0.95) 100%)',
-      border: '1px solid rgba(255, 51, 102, 0.2)',
+      border: isOffline ? '1px solid var(--border-color)' : (isSpare ? '1px solid var(--border-color)' : '1px solid rgba(255, 51, 102, 0.2)'),
       display: 'flex',
       flexDirection: 'column',
       justify: 'space-between',
@@ -33,8 +43,14 @@ export default function LelCard({ title, value }) {
       
       {/* Card Header Title */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '8px', overflow: 'hidden' }}>
-        <Flame size={12} color="var(--color-warning)" style={{ flexShrink: 0 }} />
-        <span className="scada-title" style={{ color: 'var(--color-warning)', fontSize: '0.7rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <Flame size={12} color={isOffline || isSpare ? '#64748B' : 'var(--color-warning)'} style={{ flexShrink: 0 }} />
+        <span className="scada-title" style={{
+          color: isOffline ? '#64748B' : (isSpare ? 'var(--text-muted)' : 'var(--color-warning)'),
+          fontSize: '0.7rem',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis'
+        }}>
           {title}
         </span>
       </div>
@@ -42,7 +58,9 @@ export default function LelCard({ title, value }) {
       {/* Sensor Value */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px' }}>
         <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 600 }}>LEL (%)</span>
-        <span className="mono-val" style={{ fontSize: '1.3rem', color: fillColor, whiteSpace: 'nowrap' }}>{value?.toFixed(0) || '0'}</span>
+        <span className="mono-val" style={{ fontSize: '1.3rem', color: fillColor, whiteSpace: 'nowrap' }}>
+          {isOffline || value === null || value === undefined ? '---' : value.toFixed(0)}
+        </span>
       </div>
 
       {/* Progress scale */}

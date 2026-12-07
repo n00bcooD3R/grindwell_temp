@@ -1,12 +1,17 @@
 import React from 'react';
-import { Edit2 } from 'lucide-react';
 
-export default function ZoneCard({ title, sp, pv, unitKey, zoneIndex, onOpenSetpoint }) {
+export default function ZoneCard({ title, sp, pv, unitKey, zoneIndex, onOpenSetpoint, isConnected = true }) {
+  const isOffline = !isConnected || pv === null || pv === undefined;
+
   let statusClass = 'badge-normal';
   let fillColor = 'var(--color-normal)';
   let statusText = 'NORMAL';
 
-  if (pv > 130.0) {
+  if (isOffline) {
+    statusClass = 'badge-offline';
+    fillColor = '#64748B';
+    statusText = 'OFFLINE';
+  } else if (pv > 130.0) {
     statusClass = 'badge-alarm';
     fillColor = 'var(--color-alarm)';
     statusText = 'HIGH ALARM';
@@ -16,7 +21,7 @@ export default function ZoneCard({ title, sp, pv, unitKey, zoneIndex, onOpenSetp
     statusText = 'ELEVATED';
   }
 
-  const fillPct = Math.min(100, Math.max(0, (pv / 200) * 100));
+  const fillPct = isOffline ? 0 : Math.min(100, Math.max(0, (pv / 200) * 100));
 
   return (
     <div className="scada-card" style={{
@@ -26,32 +31,33 @@ export default function ZoneCard({ title, sp, pv, unitKey, zoneIndex, onOpenSetp
       position: 'relative',
       display: 'flex',
       flexDirection: 'column',
-      justify: 'space-between',
+      justifyContent: 'space-between',
       boxSizing: 'border-box'
     }}>
       
       {/* Header Title */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', overflow: 'hidden' }}>
-        <span className="scada-title" style={{ fontSize: '0.7rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-        <button
-          onClick={() => onOpenSetpoint(unitKey, zoneIndex, sp, title)}
-          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '2px', flexShrink: 0 }}
-          title="Adjust Setpoint"
-        >
-          <Edit2 size={12} />
-        </button>
+        <span className="scada-title" style={{ fontSize: '0.75rem', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
       </div>
 
-      {/* Setpoint (SP) Row */}
+      {/* Set Value (SV / SP) Row */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' }}>
-        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 600 }}>SP (°C)</span>
-        <span className="mono-val" style={{ fontSize: '1.05rem', color: '#FFF' }}>{sp?.toFixed(0) || 130}</span>
+        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 600 }} title="Set Value (SV)">
+          SV (°C)
+        </span>
+        <span className="mono-val" style={{ fontSize: '1.05rem', color: isOffline ? '#64748B' : '#FFF' }}>
+          {isOffline || sp === null || sp === undefined ? '---' : sp.toFixed(0)}
+        </span>
       </div>
 
       {/* Process Value (PV) Row */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px' }}>
-        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 600 }}>PV (°C)</span>
-        <span className="mono-val" style={{ fontSize: '1.25rem', color: fillColor, whiteSpace: 'nowrap' }}>{pv?.toFixed(1) || '0.0'}</span>
+        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 600 }} title="Process Value (PV)">
+          PV (°C)
+        </span>
+        <span className="mono-val" style={{ fontSize: '1.25rem', color: fillColor, whiteSpace: 'nowrap' }}>
+          {isOffline || pv === null || pv === undefined ? '---' : pv.toFixed(1)}
+        </span>
       </div>
 
       {/* Progress scale bar */}

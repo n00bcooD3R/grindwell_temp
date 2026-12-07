@@ -122,6 +122,12 @@ body {
   animation: pulse-alarm 1.5s infinite;
 }
 
+.badge-offline {
+  background: rgba(100, 116, 139, 0.18);
+  color: #94A3B8;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
 @keyframes pulse-alarm {
   0% { box-shadow: 0 0 5px var(--color-alarm-glow); }
   50% { box-shadow: 0 0 20px rgba(255, 51, 102, 0.8); }

@@ -39,7 +39,7 @@ export default function SetpointModal({ isOpen, onClose, target }) {
       <div className="scada-card" style={{ width: '360px', padding: '24px', border: '1px solid var(--color-cyan)', boxShadow: '0 0 30px rgba(0,242,254,0.2)' }}>
         
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h3 className="scada-title" style={{ color: '#FFF' }}>ADJUST SETPOINT (SP)</h3>
+          <h3 className="scada-title" style={{ color: '#FFF' }}>ADJUST SET VALUE (SV)</h3>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
             <X size={18} />
           </button>
@@ -52,7 +52,7 @@ export default function SetpointModal({ isOpen, onClose, target }) {
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: '20px' }}>
             <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
-              Setpoint Temperature (°C) [Range: 0 - 200°C]
+              Set Value (SV) Temperature (°C) [Range: 0 - 200°C]
             </label>
             <input
               type="number"
@@ -90,7 +90,7 @@ export default function SetpointModal({ isOpen, onClose, target }) {
               Cancel
             </button>
             <button type="submit" className="btn-scada btn-cyan" disabled={loading}>
-              <Check size={16} /> {loading ? 'Writing to PLC...' : 'Apply Setpoint'}
+              <Check size={16} /> {loading ? 'Writing to PLC...' : 'Apply Set Value (SV)'}
             </button>
           </div>
         </form>

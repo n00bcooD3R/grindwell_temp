@@ -6,9 +6,9 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.worksheet.table import Table, TableStyleInfo
 from database import fetch_telemetry_logs, get_alarms
 
-def generate_excel_report(start_iso: str, end_iso: str) -> BytesIO:
-    logs = fetch_telemetry_logs(start_iso, end_iso)
-    alarms = get_alarms(limit=100)
+def generate_excel_report(start_iso: str, end_iso: str, interval_seconds: int = 5) -> BytesIO:
+    logs = fetch_telemetry_logs(start_iso, end_iso, interval_seconds=interval_seconds)
+    alarms = get_alarms(limit=500, start_iso=start_iso, end_iso=end_iso)
 
     wb = Workbook()
     
@@ -120,3 +120,51 @@ def generate_excel_report(start_iso: str, end_iso: str) -> BytesIO:
     wb.save(output)
     output.seek(0)
     return output
+
+
+def summarize_daily_report(start_iso: str, end_iso: str, interval_seconds: int = 60) -> dict:
+    """Computes summary statistics for the given period to include in daily report emails."""
+    logs = fetch_telemetry_logs(start_iso, end_iso, interval_seconds=interval_seconds)
+    alarms = get_alarms(limit=500, start_iso=start_iso, end_iso=end_iso)
+
+    def _stats(key: str):
+        vals = [float(r[key]) for r in logs if r.get(key) is not None]
+        if not vals:
+            return None
+        return {
+            "min": round(min(vals), 1),
+            "avg": round(sum(vals) / len(vals), 1),
+            "max": round(max(vals), 1),
+        }
+
+    critical_alarms = sum(1 for a in alarms if str(a.get("severity", "")).upper() == "CRITICAL")
+    warning_alarms = sum(1 for a in alarms if str(a.get("severity", "")).upper() == "WARNING")
+
+    return {
+        "record_count": len(logs),
+        "alarm_count": len(alarms),
+        "critical_alarms": critical_alarms,
+        "warning_alarms": warning_alarms,
+        "maker": {
+            "zone1_pv": _stats("maker_pv1"),
+            "zone1_sp": _stats("maker_sp1"),
+            "zone2_pv": _stats("maker_pv2"),
+            "zone2_sp": _stats("maker_sp2"),
+            "zone3_pv": _stats("maker_pv3"),
+            "zone3_sp": _stats("maker_sp3"),
+        },
+        "sizer": {
+            "zone1_pv": _stats("sizer_pv1"),
+            "zone1_sp": _stats("sizer_sp1"),
+            "zone2_pv": _stats("sizer_pv2"),
+            "zone2_sp": _stats("sizer_sp2"),
+            "zone3_pv": _stats("sizer_pv3"),
+            "zone3_sp": _stats("sizer_sp3"),
+            "zone4_pv": _stats("sizer_pv4"),
+            "zone4_sp": _stats("sizer_sp4"),
+        },
+        "lel": {
+            "sensor1": _stats("lel_sensor1"),
+            "sensor2": _stats("lel_sensor2"),
+        },
+    }
