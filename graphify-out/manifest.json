@@ -24,10 +24,10 @@
     "semantic_hash": "751304dbf4de7f4d2b42dda429d5d642"
   },
   "backend/main.py": {
-    "mtime": 1796630837.7009182,
-    "seen": 1796631705.380316,
-    "ast_hash": "dfc78e1cf3403a49626f33bfcefee6a0",
-    "semantic_hash": "dfc78e1cf3403a49626f33bfcefee6a0"
+    "mtime": 1796634913.30556,
+    "seen": 1796635157.804586,
+    "ast_hash": "7d973a38797cca3c7ccaa8c1179bf229",
+    "semantic_hash": ""
   },
   "backend/plc_engine.py": {
     "mtime": 1795584440.63318,
@@ -102,10 +102,10 @@
     "semantic_hash": "496a84e3fb96fb772b9927809a814216"
   },
   "frontend/src/components/SettingsView.jsx": {
-    "mtime": 1795691721.530508,
-    "seen": 1796631705.3803635,
-    "ast_hash": "f3b61d99829f044e2d9dfc28dc337720",
-    "semantic_hash": "f3b61d99829f044e2d9dfc28dc337720"
+    "mtime": 1796635020.1467402,
+    "seen": 1796635157.804695,
+    "ast_hash": "5622df99de33c92ef0f941acc9d2e42d",
+    "semantic_hash": ""
   },
   "frontend/src/components/Sidebar.jsx": {
     "mtime": 1790311985.3062506,
@@ -144,10 +144,10 @@
     "semantic_hash": "e13723e2574429d9a6d849727e3ff695"
   },
   "frontend/src/services/api.js": {
-    "mtime": 1795691067.9992125,
-    "seen": 1796631705.38039,
-    "ast_hash": "2acf05cf9136ff919486c214354610e3",
-    "semantic_hash": "2acf05cf9136ff919486c214354610e3"
+    "mtime": 1796634951.2822347,
+    "seen": 1796635157.8047528,
+    "ast_hash": "f70523f6194f78f5363c1d08f8bcafc5",
+    "semantic_hash": ""
   },
   "frontend/vite.config.js": {
     "mtime": 1795242583.0665476,
@@ -214,5 +214,17 @@
     "seen": 1796631705.380451,
     "ast_hash": "9960a24288958394ac50e57ff638b036",
     "semantic_hash": "9960a24288958394ac50e57ff638b036"
+  },
+  "backend/updater.py": {
+    "mtime": 1796634885.2871442,
+    "seen": 1796635157.804607,
+    "ast_hash": "bb00cd96040fa760aff4450c41fa45ab",
+    "semantic_hash": ""
+  },
+  "frontend/package-lock.json": {
+    "mtime": 1789985772.3160222,
+    "seen": 1796635157.8048568,
+    "ast_hash": "0f808d6f934b4b72f3575712d6077365",
+    "semantic_hash": ""
   }
 }

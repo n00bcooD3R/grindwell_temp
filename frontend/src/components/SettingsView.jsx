@@ -29,7 +29,9 @@ import {
   Clock,
   Calendar,
   Eye,
-  EyeOff
+  EyeOff,
+  Download,
+  GitBranch
 } from 'lucide-react';
 import {
   adminLogin,
@@ -41,7 +43,9 @@ import {
   fetchMailConfig,
   updateMailConfig,
   sendDailyReportNow,
-  sendTestMail
+  sendTestMail,
+  checkSystemUpdates,
+  applySystemUpdates
 } from '../services/api';
 
 function getYesterdayDateStr() {
@@ -190,6 +194,55 @@ export default function SettingsView({ telemetry, tvSize, setTvSize }) {
   const [testingMail, setTestingMail] = useState(false);
   const [sendingReport, setSendingReport] = useState(false);
   const [mailMsg, setMailMsg] = useState({ type: '', text: '' });
+
+  // GitHub Software Update State
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [applyingUpdate, setApplyingUpdate] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState(null);
+  const [updateMsg, setUpdateMsg] = useState({ type: '', text: '' });
+
+  const handleCheckUpdates = async () => {
+    setCheckingUpdates(true);
+    setUpdateMsg({ type: '', text: '' });
+    try {
+      const data = await checkSystemUpdates();
+      setUpdateInfo(data);
+      if (data.update_available) {
+        setUpdateMsg({
+          type: 'info',
+          text: `${data.commits_behind || 1} update(s) available on GitHub (${data.remote_commit?.short || 'latest'}).`
+        });
+      } else {
+        setUpdateMsg({
+          type: 'success',
+          text: `Up to date (${data.current_commit?.short || 'latest'}). No changes on GitHub.`
+        });
+      }
+    } catch (err) {
+      setUpdateMsg({ type: 'error', text: err.message });
+    } finally {
+      setCheckingUpdates(false);
+    }
+  };
+
+  const handleApplyUpdates = async () => {
+    setApplyingUpdate(true);
+    setUpdateMsg({ type: '', text: '' });
+    try {
+      const res = await applySystemUpdates();
+      setUpdateMsg({ type: 'success', text: res.message || 'Updated successfully!' });
+      if (res.updated) {
+        setUpdateInfo((prev) => (prev ? { ...prev, update_available: false, commits_behind: 0, commits: [], changed_files: [] } : prev));
+        setTimeout(() => {
+          window.location.reload();
+        }, 2500);
+      }
+    } catch (err) {
+      setUpdateMsg({ type: 'error', text: err.message });
+    } finally {
+      setApplyingUpdate(false);
+    }
+  };
 
   const isInitialSyncDone = React.useRef(false);
 
@@ -4012,6 +4065,129 @@ export default function SettingsView({ telemetry, tvSize, setTvSize }) {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* 4. SOFTWARE UPDATES (GITHUB) */}
+      <div className="scada-card" style={{ padding: '20px 24px', borderColor: updateInfo?.update_available ? 'rgba(0, 242, 254, 0.45)' : 'var(--border-color)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <GitBranch size={20} color="var(--color-cyan)" />
+            <div>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#FFF', margin: 0 }}>
+                4. Software Updates (GitHub)
+              </h3>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                Check GitHub for new updates and apply changes while keeping your local PLC &amp; mail settings.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={handleCheckUpdates}
+              disabled={checkingUpdates || applyingUpdate}
+              className="btn-scada"
+              style={{
+                padding: '8px 14px',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                borderColor: 'var(--color-cyan)',
+                color: 'var(--color-cyan)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              <RefreshCw size={14} className={checkingUpdates ? 'spin-icon' : ''} />
+              {checkingUpdates ? 'Checking...' : 'Check for Updates'}
+            </button>
+
+            {updateInfo?.update_available && (
+              <button
+                type="button"
+                onClick={handleApplyUpdates}
+                disabled={applyingUpdate || checkingUpdates}
+                className="btn-scada btn-cyan"
+                style={{
+                  padding: '8px 16px',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                <Download size={14} />
+                {applyingUpdate ? 'Updating...' : 'Update Now'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {updateMsg.text && (
+          <div style={{
+            padding: '10px 12px',
+            borderRadius: '6px',
+            fontSize: '0.8rem',
+            marginBottom: updateInfo?.update_available ? '12px' : 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            background: updateMsg.type === 'error'
+              ? 'rgba(239, 68, 68, 0.14)'
+              : updateMsg.type === 'success'
+                ? 'rgba(16, 185, 129, 0.14)'
+                : 'rgba(0, 242, 254, 0.12)',
+            border: `1px solid ${updateMsg.type === 'error' ? '#EF4444' : updateMsg.type === 'success' ? '#10B981' : 'var(--color-cyan)'}`,
+            color: updateMsg.type === 'error' ? '#FCA5A5' : updateMsg.type === 'success' ? '#6EE7B7' : '#A5F3FC'
+          }}>
+            {updateMsg.type === 'error' ? <AlertCircle size={15} /> : <CheckCircle size={15} />}
+            <span>{updateMsg.text}</span>
+          </div>
+        )}
+
+        {updateInfo && (
+          <div style={{ background: '#070E1A', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '12px 14px', fontSize: '0.78rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: updateInfo.update_available ? '10px' : 0 }}>
+              <div>
+                <span style={{ color: 'var(--text-muted)' }}>Local: </span>
+                <code style={{ color: '#E2E8F0' }}>{updateInfo.current_commit?.short || 'unknown'}</code>
+                {updateInfo.current_commit?.message && (
+                  <span style={{ color: 'var(--text-muted)' }}> — {updateInfo.current_commit.message}</span>
+                )}
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-muted)' }}>GitHub ({updateInfo.branch}): </span>
+                <code style={{ color: 'var(--color-cyan)' }}>{updateInfo.remote_commit?.short || 'unknown'}</code>
+                {updateInfo.remote_commit?.message && (
+                  <span style={{ color: 'var(--text-muted)' }}> — {updateInfo.remote_commit.message}</span>
+                )}
+              </div>
+            </div>
+
+            {updateInfo.update_available && updateInfo.commits?.length > 0 && (
+              <div style={{ marginTop: '8px', borderTop: '1px solid rgba(148,163,184,0.15)', paddingTop: '8px' }}>
+                <div style={{ color: 'var(--color-cyan)', fontWeight: 700, marginBottom: '4px' }}>
+                  Pending Changes ({updateInfo.changed_files?.length || 0} file(s)):
+                </div>
+                <ul style={{ margin: 0, paddingLeft: '18px', color: '#CBD5E1', lineHeight: 1.5 }}>
+                  {updateInfo.commits.map((c) => (
+                    <li key={c.sha}>
+                      <code style={{ color: '#93C5FD' }}>{c.sha}</code> {c.message}
+                    </li>
+                  ))}
+                </ul>
+                {updateInfo.changed_files?.length > 0 && (
+                  <div style={{ marginTop: '6px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '0.72rem' }}>
+                    Files: {updateInfo.changed_files.slice(0, 8).map((f) => `${f.status} ${f.path}`).join(' | ')}
+                    {updateInfo.changed_files.length > 8 ? ` (+${updateInfo.changed_files.length - 8} more)` : ''}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
     </div>

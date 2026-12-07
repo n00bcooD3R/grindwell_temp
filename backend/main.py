@@ -16,6 +16,7 @@ from database import init_database, save_telemetry, get_alarms, acknowledge_alar
 from plc_engine import PLCEngine
 from simulator import log_alarm
 from exporter import generate_excel_report
+from updater import check_for_updates, apply_updates
 from mailer import (
     get_mail_config,
     get_public_mail_config,
@@ -807,6 +808,22 @@ async def trigger_test_mail():
         return await asyncio.to_thread(send_test_email)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+# --- GitHub Software Update Endpoints ---
+
+@app.get("/api/system/updates/check")
+async def check_system_updates():
+    try:
+        return await asyncio.to_thread(check_for_updates)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+@app.post("/api/system/updates/apply")
+async def apply_system_updates():
+    try:
+        return await asyncio.to_thread(apply_updates)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 

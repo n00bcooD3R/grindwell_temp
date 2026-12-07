@@ -272,6 +272,23 @@ export async function sendTestMail() {
   return data;
 }
 
+export async function checkSystemUpdates() {
+  const res = await fetch(`${BASE_URL}/system/updates/check`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to check for updates');
+  return data;
+}
+
+export async function applySystemUpdates() {
+  const res = await fetch(`${BASE_URL}/system/updates/apply`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' }
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Failed to apply updates');
+  return data;
+}
+
 export function connectWebSocket(onData, onError) {
   let socket = new WebSocket(WS_URL);
 
